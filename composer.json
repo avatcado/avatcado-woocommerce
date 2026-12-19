@@ -1,0 +1,47 @@
+{
+    "name": "avatcado/woocommerce",
+    "description": "VAT registration checks for the WooCommerce checkout block and classic checkout",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://www.avatcado.com",
+    "support": {
+        "docs": "https://docs.avatcado.com",
+        "issues": "https://github.com/avatcado/avatcado-woocommerce/issues",
+        "source": "https://github.com/avatcado/avatcado-woocommerce"
+    },
+    "require": {
+        "php": "^8.3",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "avatcado/avatcado": "^0.1.0"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "ext-zip": "*",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.5",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Avatcado\\WooCommerce\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.0"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "phpcs",
+        "analyse": "phpstan analyse --no-progress",
+        "check": [
+            "@test",
+            "@lint",
+            "@analyse"
+        ]
+    }
+}

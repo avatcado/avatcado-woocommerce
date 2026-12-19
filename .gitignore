@@ -1,0 +1,12 @@
+/vendor/
+/build/
+/var/
+/composer.lock
+/composer.test.*
+/.phpunit.cache/
+/.phpstan.cache/
+.env
+.env.*
+.DS_Store
+/build-archives/
+/build-local/

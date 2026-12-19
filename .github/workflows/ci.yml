@@ -1,0 +1,62 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: WordPress ${{ matrix.wp }}, WooCommerce ${{ matrix.wc }} on PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3", "8.4", "8.5"]
+        wp: ["7.1.5", "7.2"]
+        wc: ["11.3.2", "11.4.1"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          extensions: curl, dom, gd, mbstring, mysqli, pdo_sqlite, simplexml, sqlite3, xml, xmlwriter, zip
+          coverage: none
+      - name: Prepare official dependency archives
+        env:
+          WP_VERSION: ${{ matrix.wp }}
+          WC_VERSION: ${{ matrix.wc }}
+        run: sh scripts/download.sh "$WP_VERSION" "$WC_VERSION" "$RUNNER_TEMP/archives"
+      - name: Verify the installed plugin and offline checkouts
+        env:
+          AVATCADO_PHP_REVISION: ${{ vars.AVATCADO_PHP_REVISION }}
+          WP_VERSION: ${{ matrix.wp }}
+          WC_VERSION: ${{ matrix.wc }}
+        run: sh scripts/check.sh "$WP_VERSION" "$WC_VERSION" "$RUNNER_TEMP/archives" "$RUNNER_TEMP/dist"
+      - name: Identify the verified plugin distribution
+        if: matrix.wp == '7.2' && matrix.wc == '11.4.1' && matrix.php == '8.5'
+        id: plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=("$RUNNER_TEMP"/dist/*.zip)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+          file="${files[0]}"
+          name=$(basename "$file")
+          [[ "$name" =~ ^[a-z0-9.-]+$ ]]
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.wp == '7.2' && matrix.wc == '11.4.1' && matrix.php == '8.5'
+        with:
+          name: candidate-${{ github.sha }}-${{ steps.plugin.outputs.digest }}-${{ steps.plugin.outputs.file }}
+          path: ${{ runner.temp }}/dist/${{ steps.plugin.outputs.file }}
+          if-no-files-found: error
+          retention-days: 7
