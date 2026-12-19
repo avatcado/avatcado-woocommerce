@@ -205,6 +205,24 @@ final class CheckerTest extends TestCase
         self::assertSame(Outcome::Unavailable, $this->checker()->check('DE111111111'));
     }
 
+    public function testOnlyAConfirmedBurstRefusalCanRepeatALookup(): void
+    {
+        $body = '{"error":{"code":"burst_limit_exceeded","message":"Wait"},"meta":{"request_id":"offline"}}';
+        $this->http->respond(429, $body, ['Content-Length' => (string) (strlen($body) + 1)]);
+        $this->http->respond(429, $body, ['X-Request-Id' => 'other', 'x-request-id' => 'offline']);
+        $this->http->respond(429, $body, ['Content-Length' => (string) strlen($body)])->vat('DE111111111');
+        $check = new Checker(
+            new Configuration(['mode' => 'remote']),
+            fn(): Client => new Client('avat_test_fixture', $this->http, maxRetries: 1, maxRetryDelay: 0)
+        );
+        self::assertSame(Outcome::Unavailable, $check->check('DE111111111'));
+        self::assertCount(1, $this->http->requests());
+        self::assertSame(Outcome::Unavailable, $check->check('DE111111111'));
+        self::assertCount(2, $this->http->requests());
+        self::assertSame(Outcome::Simulation, $check->check('DE111111111'));
+        self::assertCount(4, $this->http->requests());
+    }
+
     public static function errors(): iterable
     {
         yield 'service unavailable' => [503, 'upstream_unavailable', Outcome::Unavailable];
