@@ -8,12 +8,12 @@
 
 Add a VAT or GST number to classic checkout or the Checkout block. Start with local syntax checks. Enable registration checks when you need them. Let shoppers finish an order during an outage and give staff a way to retry from the order screen.
 
-**Release status** · The first plugin ZIP is in preparation. This repository does not indicate approval by Woo Marketplace or listing in the WordPress plugin directory.
+Use a ZIP from [GitHub releases](https://github.com/avatcado/avatcado-woocommerce/releases) or build it from source. These instructions do not imply approval by Woo Marketplace or a listing in the WordPress plugin directory.
 
 ## Install on a test store
 
 1. Confirm your site meets the [tested requirements](#tested-requirements). Back up the store and use a test site first.
-2. Upload the packaged `avatcado-woocommerce-0.1.0.zip` under **Plugins → Add Plugin → Upload Plugin**. For evaluation before release, follow the [build instructions](CONTRIBUTING.md). The release ZIP includes a private copy of the official [PHP SDK](https://github.com/avatcado/avatcado-php). A source checkout needs a build first.
+2. Upload the packaged `avatcado-woocommerce-0.1.0.zip` under **Plugins → Add Plugin → Upload Plugin**. To package a local build, follow the [build instructions](CONTRIBUTING.md). The release ZIP includes a private copy of the official [PHP SDK](https://github.com/avatcado/avatcado-php). A source checkout needs a build first.
 3. Activate the plugin. Open **WooCommerce → Settings → Integration → Avatcado** or use **Settings** on the plugin row.
 4. Choose **Check format on this site**, leave the number optional and save. Local checks need no account or credential.
 5. Check the checkout page. The classic form places the field with billing details. In the block editor, make sure **Order information** is present in Checkout. Check express payment paths, guest checkout and mobile before requiring the field.
