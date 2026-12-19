@@ -1,5 +1,7 @@
 # Avatcado VAT Checks for WooCommerce
 
+<img src="https://www.avatcado.com/logo-512.png" width="64" height="64" alt="" />
+
 [![CI](https://github.com/avatcado/avatcado-woocommerce/actions/workflows/ci.yml/badge.svg)](https://github.com/avatcado/avatcado-woocommerce/actions/workflows/ci.yml)
 ![WooCommerce](https://img.shields.io/badge/WooCommerce-11.3%20%7C%2011.4-7f54b3)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
