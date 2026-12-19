@@ -1,0 +1,10 @@
+parameters:
+    level: max
+    paths:
+        - src
+    tmpDir: .phpstan.cache
+    phpVersion: 80300
+    scanFiles:
+        - tests/wordpress.php
+        - tests/checkout-stubs.php
+        - tests/integration-stubs.php
