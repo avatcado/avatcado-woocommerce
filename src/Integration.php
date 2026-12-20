@@ -31,8 +31,13 @@ final class Integration extends \WC_Integration
                     'remote' => __('Send numbers to Avatcado for registration checks', 'avatcado-woocommerce'),
                 ],
                 'description' => __(
-                    'Remote checks use your API allowance on checkout submission or manual retry. Update your privacy'
-                    . ' notice before enabling. Outages leave orders open for review. Tax settings stay unchanged.',
+                    'Remote checks use your API allowance on checkout submission or manual retry.',
+                    'avatcado-woocommerce'
+                ) . ' ' . __(
+                    'Update your privacy notice before enabling.',
+                    'avatcado-woocommerce'
+                ) . ' ' . __(
+                    'Outages leave orders open for review. Tax settings stay unchanged.',
                     'avatcado-woocommerce'
                 ),
                 'sanitize_callback' => static fn(mixed $value): string =>

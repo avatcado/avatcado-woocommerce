@@ -40,23 +40,40 @@ jobs:
           WP_VERSION: ${{ matrix.wp }}
           WC_VERSION: ${{ matrix.wc }}
         run: sh scripts/check.sh "$WP_VERSION" "$WC_VERSION" "$RUNNER_TEMP/archives" "$RUNNER_TEMP/dist"
-      - name: Identify the verified plugin distribution
+      - name: Identify the verified plugin distributions
         if: matrix.wp == '7.2' && matrix.wc == '11.4.1' && matrix.php == '8.5'
         id: plugin
         shell: bash
         run: |
           set -euo pipefail
           files=("$RUNNER_TEMP"/dist/*.zip)
-          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]] || exit 1
           file="${files[0]}"
           name=$(basename "$file")
-          [[ "$name" =~ ^[a-z0-9.-]+$ ]]
+          [[ "$name" =~ ^avatcado-woocommerce-([0-9]+\.[0-9]+\.[0-9]+)\.zip$ ]] || exit 1
+          expected="avatcado-vat-checks-for-woocommerce-${BASH_REMATCH[1]}.zip"
+          directory="$RUNNER_TEMP/dist/wordpress-org"
+          variants=("$directory"/*.zip)
+          [[ -d "$directory" && ! -L "$directory" && ${#variants[@]} == 1 ]] || exit 1
+          [[ "${variants[0]}" == "$directory/$expected" && -f "${variants[0]}" && ! -L "${variants[0]}" ]] || exit 1
+          digest=$(sha256sum "$file" | cut -d' ' -f1)
+          directory_digest=$(sha256sum "${variants[0]}" | cut -d' ' -f1)
+          [[ "$digest" != "$directory_digest" ]] || exit 1
           echo "file=$name" >> "$GITHUB_OUTPUT"
-          echo "digest=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "directory_file=$expected" >> "$GITHUB_OUTPUT"
+          echo "directory_digest=$directory_digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: matrix.wp == '7.2' && matrix.wc == '11.4.1' && matrix.php == '8.5'
         with:
           name: candidate-${{ github.sha }}-${{ steps.plugin.outputs.digest }}-${{ steps.plugin.outputs.file }}
           path: ${{ runner.temp }}/dist/${{ steps.plugin.outputs.file }}
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.wp == '7.2' && matrix.wc == '11.4.1' && matrix.php == '8.5'
+        with:
+          name: candidate-${{ github.sha }}-${{ steps.plugin.outputs.directory_digest }}-${{ steps.plugin.outputs.directory_file }}
+          path: ${{ runner.temp }}/dist/wordpress-org/${{ steps.plugin.outputs.directory_file }}
           if-no-files-found: error
           retention-days: 7

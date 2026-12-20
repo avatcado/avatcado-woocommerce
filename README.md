@@ -8,7 +8,7 @@
 
 Add a VAT or GST number to classic checkout or the Checkout block. Start with local syntax checks. Enable registration checks when you need them. Let shoppers finish an order during an outage and give staff a way to retry from the order screen.
 
-Use a ZIP from [GitHub releases](https://github.com/avatcado/avatcado-woocommerce/releases) or build it from source. These instructions do not imply approval by Woo Marketplace or a listing in the WordPress plugin directory.
+For local testing, [build a plugin ZIP](CONTRIBUTING.md). Check [GitHub releases](https://github.com/avatcado/avatcado-woocommerce/releases) for published versions. WordPress.org and Woo Marketplace listings require separate approval.
 
 ## Install on a test store
 
@@ -88,3 +88,7 @@ Use current upstream security patches. Automated checks install WordPress in dis
 ## Development
 
 The [offline example](examples/checkout.php) covers optional, malformed, unsupported, simulated and unavailable results. The [installed consumer](scripts/consumer.php) exercises both WooCommerce checkout paths, an outage, order review, staff permissions and erasure with synthetic inputs. See [contributing](CONTRIBUTING.md), [changes](CHANGELOG.md) and [security reporting](SECURITY.md).
+
+## License
+
+The plugin uses [GPL-2.0-or-later](LICENSE). The ZIP includes a private copy of the [Avatcado PHP SDK](https://github.com/avatcado/avatcado-php), distributed under the MIT license. Its copyright and license are in `sdk-license.txt`.
