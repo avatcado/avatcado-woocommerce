@@ -39,6 +39,7 @@ foreach (['LICENSE', 'readme.txt', 'uninstall.php', 'avatcado-woocommerce.php'] 
     $entries[$name] = file_get_contents($base . '/' . $name);
 }
 $entries['sdk-license.txt'] = file_get_contents($sdk . '/LICENSE');
+$sdkFiles = ['LICENSE' => hash('sha256', $entries['sdk-license.txt'])];
 foreach ([$base . '/src' => 'src/', $sdk . '/src' => 'src/PrivateSdk/'] as $directory => $prefix) {
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory)) as $file) {
         if (!$file->isFile()) {
@@ -48,9 +49,27 @@ foreach ([$base . '/src' => 'src/', $sdk . '/src' => 'src/PrivateSdk/'] as $dire
         if ($file->isLink() || !preg_match('~\A(?:[a-zA-Z0-9_]+/)*[a-zA-Z0-9_]+\.php\z~', $relative)) {
             throw new RuntimeException('Unexpected plugin or SDK source.');
         }
-        $entries[$prefix . $relative] = scopedSource(file_get_contents($file->getPathname()));
+        $source = file_get_contents($file->getPathname());
+        if ($prefix === 'src/PrivateSdk/') {
+            $sdkFiles['src/' . $relative] = hash('sha256', $source);
+        } elseif (str_starts_with($relative, 'PrivateSdk/')) {
+            throw new RuntimeException('Only the reviewed PHP SDK may supply private classes.');
+        }
+        $entries[$prefix . $relative] = scopedSource($source);
     }
 }
+
+// Pin the actual files we scope, independent of how Composer obtained the archive.
+ksort($sdkFiles, SORT_STRING);
+$manifest = '';
+foreach ($sdkFiles as $path => $digest) {
+    $manifest .= $digest . '  ' . $path . "\n";
+}
+$expected = '8f8113b66e6b4900263cd9e3977be7825de8df2d9d3adfff29555571099740e1';
+if (!hash_equals($expected, hash('sha256', $manifest))) {
+    throw new RuntimeException('Install the reviewed PHP SDK source and license listed in CONTRIBUTING.md.');
+}
+
 $required = [
     'src/Checkout.php',
     'src/Integration.php',

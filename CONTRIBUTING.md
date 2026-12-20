@@ -6,6 +6,14 @@ Use PHP 8.3 through 8.5 and Composer 2. Install cURL, DOM, GD, mbstring, mysqli,
 
 For a review before the SDK is published on Packagist, set `AVATCADO_PHP_REVISION` to the reviewed lowercase 40-character commit in the official PHP SDK repository. Alternatively set `AVATCADO_PHP_ZIP` and `AVATCADO_PHP_SHA256` together to use a verified local release archive. Supply only one source. These overrides affect a disposable Composer manifest.
 
+The plugin packages PHP SDK 0.1.0 from `4a8b1dc811631c55bc95c93dc0a4a0232ba90de1`. Start in a fresh checkout when switching revisions. Composer can reuse an older installation with the same version. Both packaging and verification check the installed SDK source and license.
+
+To review a new SDK, run the command below from each of the official source and verified distribution roots. The digests must match. Review any changes, update the pin in `scripts/package.php` and repeat the offline checkout tests before accepting the update.
+
+```sh
+find LICENSE src -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256
+```
+
 ```sh
 sh scripts/download.sh 7.2 11.4.1 build-archives
 sh scripts/check.sh 7.2 11.4.1 build-archives build
