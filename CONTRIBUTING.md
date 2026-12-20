@@ -4,9 +4,9 @@ Use PHP 8.3 through 8.5 and Composer 2. Install cURL, DOM, GD, mbstring, mysqli,
 
 ## Build and verify
 
-For a review before the SDK is published on Packagist, set `AVATCADO_PHP_REVISION` to the reviewed lowercase 40-character commit in the official PHP SDK repository. Alternatively set `AVATCADO_PHP_ZIP` and `AVATCADO_PHP_SHA256` together to use a verified local release archive. Supply only one source. These overrides affect a disposable Composer manifest.
+Composer normally resolves the PHP SDK from Packagist. To review a different source, set `AVATCADO_PHP_REVISION` to the reviewed lowercase 40-character commit in the official PHP SDK repository. Alternatively set `AVATCADO_PHP_ZIP` and `AVATCADO_PHP_SHA256` together to use a verified local release archive. Supply only one source. These overrides affect a disposable Composer manifest.
 
-The plugin packages PHP SDK 0.1.0 from `4a8b1dc811631c55bc95c93dc0a4a0232ba90de1`. Start in a fresh checkout when switching revisions. Composer can reuse an older installation with the same version. Both packaging and verification check the installed SDK source and license.
+The plugin verifies the PHP SDK 0.1.0 source and license from `519dbdee7219a458f4f90e21184d4c2ef8ff1c06`. Start in a fresh checkout when switching revisions. Composer can reuse an older installation with the same version. Both packaging and verification check the installed SDK source and license.
 
 To review a new SDK, run the command below from each of the official source and verified distribution roots. The digests must match. Review any changes, update the pin in `scripts/package.php` and repeat the offline checkout tests before accepting the update.
 
@@ -48,3 +48,21 @@ Use semantic versioning. Announce breaking changes in a minor release before 1.0
 The plugin packages the SDK under a private namespace to avoid class collisions. Keep the SDK license with its scoped source. Public CI uploads verified candidates only. A separate protected check must approve the exact ZIP digest, source revision and staging revision before release. Install and repeat the checks on the final distributed ZIP. Stop promotion on failure.
 
 For a proposed listing, follow the [WordPress directory guidelines](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/), [Woo Marketplace requirements](https://developer.woocommerce.com/docs/woo-marketplace/submitting-your-product/) and current Quality Insights tests. Complete and verify any marketplace review separately.
+
+## WordPress.org submission build
+
+The directory derives `avatcado-vat-checks-for-woocommerce` from the plugin name. Confirm the proposed slug before submission. The directory package uses that folder and translation domain. The default GitHub package keeps its existing folder. Activate only one distribution on a store.
+
+Both builds first check the complete SDK source and license, including the cURL implementation. The directory build then uses the plugin’s restricted WordPress transport in place of cURL and parses URLs through WordPress. It escapes exception messages separately from request IDs, response codes and retry metadata. Review the adapter in `scripts/wordpress/adapt.php` on every SDK update.
+
+The offline suite installs both ZIPs in separate stores. The release matrix job attaches each tested ZIP to its own versioned CI artifact. Keep the directory candidate from the wordpress-org subfolder separate from the direct download. Compare its SHA-256 with the independent protected check before any directory submission. Run the official [Plugin Check](https://wordpress.org/plugins/plugin-check/) in new-submission mode on the exact directory build and repeat the checkout tests before submitting.
+
+For a reproducibility check, build a second copy in a fresh directory and compare it byte for byte with the versioned directory candidate. Filename changes do not authorize a new build. A verified direct download does not approve the directory package.
+
+```sh
+export TZ=UTC
+directory=$(mktemp -d)
+archive="$directory/avatcado-vat-checks-for-woocommerce.zip"
+php scripts/package.php build "$archive" --wordpress-org
+php scripts/package.php verify "$archive" --wordpress-org
+```

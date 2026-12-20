@@ -76,6 +76,10 @@ expectCheckout(get_current_user_id() === 1 && current_user_can('manage_woocommer
 expectCheckout(!class_exists('Avatcado\\Client'), 'Global SDK class conflicts with other plugins.');
 expectCheckout(class_exists('Avatcado\\WooCommerce\\PrivateSdk\\Client'), 'Missing private SDK.');
 expectCheckout($GLOBALS['avatcado_calls'] === [], 'Unexpected lookup before checkout.');
+if ($step === 'sdk') {
+    require __DIR__ . '/sdk-consumer.php';
+    return;
+}
 if ($step === 'defaults') {
     expectCheckout(!$fields->is_field('avatcado/vat-number'), 'Unexpected default checkout field.');
     ob_start();
@@ -95,6 +99,15 @@ expectCheckout(is_array($registration) && $registration['location'] === 'order',
 expectCheckout(!$registration['show_in_order_confirmation'], 'Unnecessary confirmation field.');
 $classic = WC()->checkout()->get_checkout_fields('billing');
 expectCheckout(isset($classic['avatcado_vat']), 'Missing classic checkout field.');
+expectCheckout($registration['label'] === $classic['avatcado_vat']['label'], 'Inconsistent checkout labels.');
+expectCheckout(
+    $registration['optionalLabel'] === 'VAT or GST number (optional)',
+    'The optional checkout label must fit a narrow screen.'
+);
+expectCheckout(
+    ($registration['attributes']['title'] ?? null) === $classic['avatcado_vat']['placeholder'],
+    'Missing country prefix hint.'
+);
 expectCheckout($fields->validate_field($registration, 'DE123')->has_errors(), 'Malformed value was accepted.');
 expectCheckout(!$fields->validate_field($registration, 'DE111111111')->has_errors(), 'Valid format was rejected.');
 expectCheckout($GLOBALS['avatcado_calls'] === [], 'Validation contacted the provider before submission.');

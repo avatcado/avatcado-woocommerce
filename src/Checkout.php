@@ -79,7 +79,11 @@ final class Checkout
         $outcome = $this->checker->check($number);
         $error = $this->problem($outcome);
         if ($error !== null) {
-            throw new RouteException((string) $error->get_error_code(), $error->get_error_message(), 400);
+            throw new RouteException(
+                esc_html((string) $error->get_error_code()),
+                esc_html($error->get_error_message()),
+                400
+            );
         }
         $this->orders->record($order, $number, $outcome);
     }

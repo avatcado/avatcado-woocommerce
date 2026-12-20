@@ -88,9 +88,12 @@ add_action('before_woocommerce_init', static function (): void {
             'id' => Checkout::FIELD,
             'location' => 'order',
             'type' => 'text',
-            'label' => __('VAT or GST number with country prefix', 'avatcado-woocommerce'),
+            'label' => __('VAT or GST number', 'avatcado-woocommerce'),
             'required' => $config->required,
-            'attributes' => ['autocomplete' => 'off'],
+            'attributes' => [
+                'autocomplete' => 'off',
+                'title' => __('Include the country prefix', 'avatcado-woocommerce'),
+            ],
             'show_in_order_confirmation' => false,
             'sanitize_callback' => [Checker::class, 'normalize'],
             'validate_callback' => [$checkout, 'blockValidate'],
@@ -121,9 +124,13 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), static function (
 add_action('admin_init', static function (): void {
     if (function_exists('wp_add_privacy_policy_content')) {
         wp_add_privacy_policy_content('Avatcado', '<p>' . esc_html__(
-            'Our checkout can store a VAT or GST number with your order. When registration checks are enabled,'
-            . ' we send the number to Avatcado at checkout or when staff request a recheck. We store the outcome'
-            . ' and time with the order.',
+            'Our checkout can store a VAT or GST number with your order.',
+            'avatcado-woocommerce'
+        ) . ' ' . esc_html__(
+            'When checks are enabled, we send the number to Avatcado at checkout and on staff rechecks.',
+            'avatcado-woocommerce'
+        ) . ' ' . esc_html__(
+            'We store the outcome and time with the order.',
             'avatcado-woocommerce'
         ) . '</p>');
     }

@@ -7,6 +7,10 @@ if (PHP_SAPI !== 'cli' || $argc < 3) {
 }
 $site = $argv[1] . '/wordpress';
 $step = $argv[2];
+$slug = $argv[3] ?? 'avatcado-woocommerce';
+if (!in_array($slug, ['avatcado-woocommerce', 'avatcado-vat-checks-for-woocommerce'], true)) {
+    throw new RuntimeException('Unexpected plugin folder.');
+}
 if (!is_file($site . '/wp-config.php') || !is_file($site . '/wp-content/mu-plugins/offline.php')) {
     throw new RuntimeException('Expected an isolated WordPress site.');
 }
@@ -38,7 +42,7 @@ if ($step === 'install') {
 
 wp_set_current_user(1);
 if ($step === 'activate') {
-    foreach (['woocommerce/woocommerce.php', 'avatcado-woocommerce/avatcado-woocommerce.php'] as $entry) {
+    foreach (['woocommerce/woocommerce.php', $slug . '/avatcado-woocommerce.php'] as $entry) {
         $result = activate_plugin($entry);
         if (is_wp_error($result) || !is_plugin_active($entry)) {
             throw new RuntimeException('Activation failed for ' . $entry);

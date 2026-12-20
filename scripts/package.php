@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli' || $argc !== 3 || !in_array($argv[1], ['build', 'verify'], true)) {
-    throw new RuntimeException('Use build or verify with an output path.');
+$forWordPressOrg = PHP_SAPI === 'cli' && $argc === 4 && $argv[3] === '--wordpress-org';
+if (PHP_SAPI !== 'cli' || (!$forWordPressOrg && $argc !== 3) || !in_array($argv[1], ['build', 'verify'], true)) {
+    throw new RuntimeException('Use build or verify with an output path and optionally --wordpress-org.');
 }
+$slug = $forWordPressOrg ? 'avatcado-vat-checks-for-woocommerce' : 'avatcado-woocommerce';
 
 /** Scope SDK symbols without rewriting string literals, resource names or plugin symbols. */
 function scopedSource(string $source): string
@@ -82,6 +84,24 @@ foreach ($required as $key) {
         throw new RuntimeException('The plugin or SDK is incomplete.');
     }
 }
+// The directory derives its slug from the display name. Keep the GitHub URL and order keys unchanged.
+if ($forWordPressOrg) {
+    require_once __DIR__ . '/wordpress/adapt.php';
+    adaptWordPressSdk($entries);
+    $main = 'avatcado-woocommerce.php';
+    $entries[$main] = str_replace(
+        " * Text Domain: avatcado-woocommerce\n",
+        " * Text Domain: $slug\n",
+        $entries[$main],
+        $headers
+    );
+    if ($headers !== 1) {
+        throw new RuntimeException('Review the WordPress.org text domain.');
+    }
+    foreach ([$main, 'src/Checkout.php', 'src/Integration.php', 'src/Orders.php'] as $name) {
+        $entries[$name] = str_replace("'avatcado-woocommerce'", "'$slug'", $entries[$name]);
+    }
+}
 ksort($entries);
 $zip = new ZipArchive();
 $path = $argv[2];
@@ -90,7 +110,7 @@ if ($argv[1] === 'build') {
         throw new RuntimeException('Supply a new plugin archive path.');
     }
     foreach ($entries as $name => $bytes) {
-        $entry = 'avatcado-woocommerce/' . $name;
+        $entry = $slug . '/' . $name;
         if (
             !$zip->addFromString($entry, $bytes)
             || !$zip->setMtimeName($entry, 1577880000)
@@ -105,7 +125,7 @@ if ($zip->open($path, ZipArchive::RDONLY) !== true || $zip->numFiles !== count($
     throw new RuntimeException('Incomplete plugin ZIP.');
 }
 foreach ($entries as $name => $bytes) {
-    $entry = 'avatcado-woocommerce/' . $name;
+    $entry = $slug . '/' . $name;
     if (
         $zip->getFromName($entry) !== $bytes || !$zip->getExternalAttributesName($entry, $system, $permissions)
         || $system !== ZipArchive::OPSYS_UNIX || ($permissions >> 16) !== 0100644
